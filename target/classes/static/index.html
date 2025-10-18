@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phone Shop - Cửa hàng điện thoại</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 100px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .product-card {
+            transition: all 0.3s ease;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .btn-custom {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .api-demo {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .status-online {
+            background-color: #28a745;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .footer {
+            background: #343a40;
+            color: white;
+            padding: 40px 0;
+        }
+
+        .loading {
+            display: none;
+        }
+
+        .loading.show {
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                📱 Phone Shop
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link" href="#home">Trang chủ</a>
+                    <a class="nav-link" href="#products">Sản phẩm</a>
+                    <a class="nav-link" href="#features">Tính năng</a>
+                    <a class="nav-link" href="#api-demo">API Demo</a>
+                    <a class="nav-link" href="#" onclick="openLoginModal()">Đăng nhập</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section text-center">
+        <div class="container hero-content">
+            <h1 class="display-3 mb-4 fw-bold">Phone Shop</h1>
+            <p class="lead mb-4 fs-4">Cửa hàng điện thoại uy tín với giá tốt nhất thị trường</p>
+            <p class="mb-4">
+                <span class="status-indicator status-online"></span>
+                <span>Hệ thống đang hoạt động</span>
+            </p>
+            <div class="d-flex gap-3 justify-content-center flex-wrap">
+                <a href="#products" class="btn btn-light btn-lg btn-custom">Xem sản phẩm</a>
+                <a href="#api-demo" class="btn btn-outline-light btn-lg">API Demo</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="products" class="py-5" style="margin-top: 80px;">
+        <div class="container">
+            <h2 class="text-center mb-5 fw-bold">Sản phẩm nổi bật</h2>
+            <div class="text-center mb-4">
+                <div class="loading" id="products-loading">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Đang tải...</span>
+                    </div>
+                    <p class="mt-2">Đang tải sản phẩm...</p>
+                </div>
+            </div>
+            <div class="row" id="products-container">
+                <!-- Products will be loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-5 bg-light">
+        <div class="container">
+            <h2 class="text-center mb-5 fw-bold">Tại sao chọn Phone Shop?</h2>
+            <div class="row">
+                <div class="col-md-4 text-center mb-4">
+                    <div class="feature-icon">📱</div>
+                    <h4 class="fw-bold">Sản phẩm chính hãng</h4>
+                    <p class="text-muted">100% sản phẩm chính hãng với bảo hành đầy đủ từ nhà sản xuất</p>
+                </div>
+                <div class="col-md-4 text-center mb-4">
+                    <div class="feature-icon">💰</div>
+                    <h4 class="fw-bold">Giá tốt nhất</h4>
+                    <p class="text-muted">Giá cạnh tranh nhất thị trường với nhiều chương trình ưu đãi</p>
+                </div>
+                <div class="col-md-4 text-center mb-4">
+                    <div class="feature-icon">🚚</div>
+                    <h4 class="fw-bold">Giao hàng nhanh</h4>
+                    <p class="text-muted">Giao hàng miễn phí trong nội thành trong 24h, toàn quốc 2-3 ngày</p>
+                </div>
+            </div>
+            <div class="row mt-5">
+                <div class="col-md-4 text-center mb-4">
+                    <div class="feature-icon">🔧</div>
+                    <h4 class="fw-bold">Bảo hành uy tín</h4>
+                    <p class="text-muted">Hệ thống bảo hành chuyên nghiệp với đội ngũ kỹ thuật viên giàu kinh nghiệm</p>
+                </div>
+                <div class="col-md-4 text-center mb-4">
+                    <div class="feature-icon">💳</div>
+                    <h4 class="fw-bold">Thanh toán linh hoạt</h4>
+                    <p class="text-muted">Hỗ trợ nhiều phương thức thanh toán: COD, chuyển khoản, thẻ tín dụng</p>
+                </div>
+                <div class="col-md-4 text-center mb-4">
+                    <div class="feature-icon">🎯</div>
+                    <h4 class="fw-bold">Tư vấn chuyên nghiệp</h4>
+                    <p class="text-muted">Đội ngũ tư vấn viên chuyên nghiệp, am hiểu sâu về công nghệ</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- API Demo Section -->
+    <section id="api-demo" class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-5 fw-bold">API Demo & Công nghệ</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="api-demo">
+                        <h4 class="fw-bold mb-3">🧪 Test API Endpoints</h4>
+                        <div class="d-grid gap-2 mb-3">
+                            <button class="btn btn-primary" onclick="loadProducts()">
+                                <span class="loading" id="load-products-loading">⏳</span>
+                                Load Products
+                            </button>
+                            <button class="btn btn-success" onclick="testLogin()">
+                                <span class="loading" id="login-loading">⏳</span>
+                                Test Login
+                            </button>
+                            <button class="btn btn-info" onclick="testHome()">
+                                <span class="loading" id="home-loading">⏳</span>
+                                Test Home API
+                            </button>
+                        </div>
+                        <div id="api-result" class="alert alert-info" style="display: none;">
+                            <h5>📋 API Response:</h5>
+                            <pre id="api-response" class="bg-white p-3 rounded"
+                                style="max-height: 300px; overflow-y: auto;"></pre>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="api-demo">
+                        <h4 class="fw-bold mb-3">🏗️ Công nghệ sử dụng</h4>
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">☕ Java 17</h6>
+                                        <p class="card-text small">Spring Boot 3.2.0</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">🌐 REST API</h6>
+                                        <p class="card-text small">JSON responses</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">📱 Responsive</h6>
+                                        <p class="card-text small">Bootstrap 5</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">🔧 Maven</h6>
+                                        <p class="card-text small">Build tool</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">🔐 Đăng nhập</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Tên đăng nhập</label>
+                            <input type="text" class="form-control" id="username" value="demo" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Mật khẩu</label>
+                            <input type="password" class="form-control" id="password" value="demo123" required>
+                        </div>
+                        <div class="mb-3">
+                            <small class="text-muted">
+                                <strong>Demo accounts:</strong><br>
+                                User: demo / demo123<br>
+                                Admin: admin / admin123
+                            </small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="button" class="btn btn-primary" onclick="performLogin()">Đăng nhập</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 text-center mb-3">
+                    <h5 class="fw-bold">📱 Phone Shop</h5>
+                    <p class="text-muted">Cửa hàng điện thoại uy tín</p>
+                </div>
+                <div class="col-md-4 text-center mb-3">
+                    <h6 class="fw-bold">Liên hệ</h6>
+                    <p class="text-muted mb-1">📞 Hotline: 1900-xxxx</p>
+                    <p class="text-muted mb-1">📧 Email: info@phoneshop.com</p>
+                    <p class="text-muted">📍 Địa chỉ: Hà Nội, Việt Nam</p>
+                </div>
+                <div class="col-md-4 text-center mb-3">
+                    <h6 class="fw-bold">Công nghệ</h6>
+                    <p class="text-muted mb-1">☕ Java 17 + Spring Boot</p>
+                    <p class="text-muted mb-1">🌐 REST API</p>
+                    <p class="text-muted">📱 Responsive Design</p>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center">
+                <p class="mb-0">&copy; 2024 Phone Shop. All rights reserved.</p>
+                <p class="text-muted small">Spring Boot Application - Demo Project</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Utility functions
+        function showLoading(elementId) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.classList.add('show');
+            }
+        }
+
+        function hideLoading(elementId) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.classList.remove('show');
+            }
+        }
+
+        // Load products from API
+        async function loadProducts() {
+            showLoading('products-loading');
+            showLoading('load-products-loading');
+
+            try {
+                const response = await fetch('/products');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const products = await response.json();
+
+                const container = document.getElementById('products-container');
+                container.innerHTML = '';
+
+                products.forEach(product => {
+                    const productCard = `
+                        <div class="col-md-4 mb-4">
+                            <div class="card product-card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title fw-bold">${product.name}</h5>
+                                    <p class="card-text text-muted">${product.description}</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-primary fw-bold fs-5">$${product.price}</span>
+                                        <span class="badge bg-success">Còn ${product.stock}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    container.innerHTML += productCard;
+                });
+
+                showApiResult('✅ Products loaded successfully', products);
+            } catch (error) {
+                showApiResult('❌ Error loading products', error.message);
+                document.getElementById('products-container').innerHTML =
+                    '<div class="col-12 text-center"><div class="alert alert-danger">Không thể tải sản phẩm. Vui lòng thử lại sau.</div></div>';
+            } finally {
+                hideLoading('products-loading');
+                hideLoading('load-products-loading');
+            }
+        }
+
+        // Test login API
+        async function testLogin() {
+            showLoading('login-loading');
+
+            try {
+                const response = await fetch('/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'demo',
+                        password: 'demo123'
+                    })
+                });
+
+                const result = await response.json();
+                showApiResult('🔐 Login test result', result);
+            } catch (error) {
+                showApiResult('❌ Login test error', error.message);
+            } finally {
+                hideLoading('login-loading');
+            }
+        }
+
+        // Test home API
+        async function testHome() {
+            showLoading('home-loading');
+
+            try {
+                const response = await fetch('/');
+                const result = await response.json();
+                showApiResult('🏠 Home API result', result);
+            } catch (error) {
+                showApiResult('❌ Home API error', error.message);
+            } finally {
+                hideLoading('home-loading');
+            }
+        }
+
+        // Show API result
+        function showApiResult(title, data) {
+            const resultDiv = document.getElementById('api-result');
+            const responsePre = document.getElementById('api-response');
+
+            responsePre.textContent = title + ':\n' + JSON.stringify(data, null, 2);
+            resultDiv.style.display = 'block';
+
+            // Scroll to result
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Login modal functions
+        function openLoginModal() {
+            const modal = new bootstrap.Modal(document.getElementById('loginModal'));
+            modal.show();
+        }
+
+        async function performLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                alert('Vui lòng nhập đầy đủ thông tin!');
+                return;
+            }
+
+            try {
+                const response = await fetch('/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(`Đăng nhập thành công! Chào mừng ${result.user.username}`);
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('loginModal'));
+                    modal.hide();
+                } else {
+                    alert('Đăng nhập thất bại: ' + result.message);
+                }
+            } catch (error) {
+                alert('Lỗi kết nối: ' + error.message);
+            }
+        }
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Load products on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            // Add some delay to show loading animation
+            setTimeout(() => {
+                loadProducts();
+            }, 500);
+        });
+    </script>
+</body>
+
+</html>

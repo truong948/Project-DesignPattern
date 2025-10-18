@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: phone-shop
+
+# Server configuration
+server:
+  port: 8080
+
+# Logging
+logging:
+  level:
+    com.example.phone_shop: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"

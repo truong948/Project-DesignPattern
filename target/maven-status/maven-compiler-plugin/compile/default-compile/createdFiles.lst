@@ -1,0 +1,8 @@
+com\example\phone_shop\domain\User$UserRole.class
+com\example\phone_shop\domain\User.class
+com\example\phone_shop\PhoneShopApplication.class
+com\example\phone_shop\controller\SimpleProductController.class
+com\example\phone_shop\service\SimpleLoginService.class
+com\example\phone_shop\controller\AuthController.class
+com\example\phone_shop\dto\LoginRequest.class
+com\example\phone_shop\controller\HomeController.class
